@@ -1,4 +1,3 @@
-import asyncio
 from collections import Counter
 import uuid
 from streamlit import config
@@ -23,9 +22,9 @@ def get_inngest_client() -> inngest.Inngest:
     return inngest.Inngest(app_id="privyrag", is_production=False)
 
 
-async def send_rag_query_event(question: str, top_k: int) -> str:
+def send_rag_query_event(question: str, top_k: int) -> str:
     client = get_inngest_client()
-    result = await client.send(
+    result = client.send_sync(
         inngest.Event(
             name="rag/query_pdf_ai",
             data={
@@ -105,8 +104,8 @@ if uploaded and st.button("Scan document", disabled=not confirmed):
         if policy.permits_indexing():
             source = uuid.uuid4()
             stage(masked, source)
-            event = asyncio.run(get_inngest_client().send(inngest.Event(
-                name="rag/ingest_pdf", data={"source_id": str(source)})))
+            event = get_inngest_client().send_sync(inngest.Event(
+                name="rag/ingest_pdf", data={"source_id": str(source)}))
             report.update(processing="Queued", event=event[0], source=str(source))
     except Exception:
         report["processing"] = "Failed"
@@ -158,7 +157,7 @@ with st.form("rag_query_form"):
         with st.spinner("Sending event and generating answer..."):
             # Fire-and-forget event to Inngest for observability/workflow
             try:
-                event_id = asyncio.run(send_rag_query_event(question.strip(), int(top_k)))
+                event_id = send_rag_query_event(question.strip(), int(top_k))
                 output = wait_for_run_output(event_id)
             except Exception:
                 st.error("Query failed. Check the local workflow service and worker configuration.")
