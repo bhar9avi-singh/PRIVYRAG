@@ -29,12 +29,7 @@ LLM providers
 
 PRIVYRAG supports two providers through a single switch in provider_config.py. Masking happens before any text reaches either provider.
 
-Setting	Gemini (free tier)	OpenAI (default)
-PRIVYRAG_PROVIDER	gemini	unset or openai
-API key	GEMINI_API_KEY	OPENAI_API_KEY
-Chat model	gemini-flash-lite-latest	gpt-4o-mini
-Embedding model	gemini-embedding-001	text-embedding-3-large
-Qdrant collection	privyrag_gemini_embedding_001_v1	privyrag_masked_v1
+Gemini (free tier)	OpenAI (default)
 
 Gemini is reached through Google's OpenAI-compatible endpoint, so the same client code serves both providers. Each provider uses its own Qdrant collection because vectors from different embedding models are not compatible. Re-ingest your PDFs if you switch providers.
 
